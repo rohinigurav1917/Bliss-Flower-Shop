@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bliss. | Fresh Flowers & Floral Designs</title>
+    <link rel="stylesheet" href="style.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+
+<!-- Ambient Falling Petals Canvas -->
+<canvas id="petals-canvas"></canvas>
+
+<!-- Header Section -->
+<header>
+    <input type="checkbox" id="toggler">
+    <label for="toggler" class='bx bx-menu'></label>
+
+    <a href="#home" class="logo">Bliss<span>.</span></a>
+
+    <nav class="navbar">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#products">Products</a>
+        <a href="#builder">Custom</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#review">Review</a>
+        <a href="#contact">Contact</a>
+        <a href="#" id="open-track-modal">Track Order</a>
+    </nav>
+
+    <div class="icons">
+        <button class="petal-toggle-btn active" id="petal-toggle" title="Toggle Falling Petals">🌸 Petals: ON</button>
+        <div class="icon-btn" id="wishlist-btn" title="Wishlist">
+            <i class='bx bx-heart'></i>
+            <span class="badge" id="wishlist-count">0</span>
+        </div>
+        <div class="icon-btn" id="cart-btn" title="Shopping Cart">
+            <i class='bx bx-cart'></i>
+            <span class="badge" id="cart-count">0</span>
+        </div>
+        <div class="icon-btn" id="user-btn" title="Account">
+            <i class='bx bx-user'></i>
+        </div>
+    </div>
+</header>
+
+<!-- Live Same-Day Delivery Countdown & Pincode Bar -->
+<div class="delivery-bar">
+    <div class="countdown-text">
+        🚚 Order within <strong id="delivery-timer">02h 45m 00s</strong> for guaranteed <strong>Same-Day Delivery</strong>!
+    </div>
+    <div class="pincode-checker">
+        <input type="text" id="pincode-input" maxlength="6" placeholder="Enter Pincode (e.g. 400098)">
+        <button id="check-pincode-btn">Check</button>
+        <span id="pincode-result"></span>
+    </div>
+</div>
+
+<!-- Cart Drawer Sidebar -->
+<div class="cart-overlay" id="cart-overlay"></div>
+<aside class="cart-drawer" id="cart-drawer">
+    <div class="cart-header">
+        <h3>Your <span>Bouquet Cart</span></h3>
+        <i class='bx bx-x' id="close-cart"></i>
+    </div>
+    <div class="cart-items" id="cart-items">
+        <p class="empty-msg">Your cart is currently empty.</p>
+    </div>
+    <div class="cart-footer">
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cart-total-price">₹0.00</span>
+        </div>
+        <button class="btn checkout-trigger-btn" id="open-checkout-btn">Proceed to Checkout</button>
+    </div>
+</aside>
+
+<!-- Wishlist Drawer Sidebar -->
+<aside class="cart-drawer" id="wishlist-drawer">
+    <div class="cart-header">
+        <h3>Your <span>Wishlist</span></h3>
+        <i class='bx bx-x' id="close-wishlist"></i>
+    </div>
+    <div class="cart-items" id="wishlist-items">
+        <p class="empty-msg">Your wishlist is currently empty.</p>
+    </div>
+    <div class="cart-footer">
+        <button class="btn checkout-trigger-btn" id="move-all-to-cart-btn">Move All to Cart</button>
+    </div>
+</aside>
+
+<!-- Product Quick-View Modal -->
+<div class="modal" id="product-modal">
+    <div class="modal-content">
+        <span class="close-modal" id="close-product-modal">&times;</span>
+        <div class="modal-body" id="product-modal-body"></div>
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal" id="checkout-modal">
+    <div class="modal-content checkout-box">
+        <span class="close-modal" id="close-checkout-modal">&times;</span>
+        <h2>Complete Your <span>Order</span></h2>
+        <form id="checkout-form">
+            <input type="text" placeholder="Full Delivery Name" required class="box">
+            <input type="text" placeholder="Delivery Address (Mumbai / City)" required class="box">
+            <input type="tel" placeholder="Phone Number" required class="box">
+            
+            <div class="payment-options">
+                <h4>Select Payment Method:</h4>
+                <label><input type="radio" name="payment" value="UPI / Digital Wallet" checked> UPI / Digital Wallet (GPay, PhonePe, Paytm)</label>
+                <label><input type="radio" name="payment" value="Credit / Debit Card"> Credit / Debit Card</label>
+                <label><input type="radio" name="payment" value="Cash on Delivery"> Cash on Delivery</label>
+            </div>
+
+            <div id="payment-gateway-box" style="background:#fdf2f8; border:1px dashed #e84393; border-radius:8px; padding:12px; margin:10px 0; text-align:center;">
+                <p style="font-size:13px; color:#2d3436; margin-bottom:6px;"><strong>Scan UPI QR via GPay / PhonePe / Paytm</strong></p>
+                <img id="upi-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=upi://pay?pa=blissflowers@upi&pn=Bliss%20Floral%20Studio" alt="UPI QR Code" style="width:120px; height:120px; border-radius:6px; background:#fff; padding:4px;">
+                <p style="font-size:12px; color:#636e72; margin-top:4px;">UPI ID: <strong>blissflowers@upi</strong></p>
+            </div>
+
+            <div class="checkout-summary">
+                <strong>Payable Amount: <span id="checkout-final-total">₹0.00</span></strong>
+            </div>
+
+            <button type="submit" class="btn">Place Order</button>
+        </form>
+    </div>
+</div>
+
+<!-- Track Order Modal -->
+<div class="modal" id="track-modal">
+    <div class="modal-content checkout-box">
+        <span class="close-modal" id="close-track-modal">&times;</span>
+        <h2>Track Your <span>Bouquet Order</span></h2>
+        <form id="track-order-form" style="margin-top: 12px;">
+            <input type="text" id="track-query-input" placeholder="Enter Order ID (e.g. 1) or Phone Number" required class="box">
+            <button type="submit" class="btn">Check Live Status</button>
+        </form>
+        <div id="track-results" style="margin-top: 18px; text-align: left; max-height: 280px; overflow-y: auto;"></div>
+    </div>
+</div>
+
+<!-- Customer Account (Login / Register / Profile) Modal -->
+<div class="modal" id="auth-modal">
+    <div class="modal-content checkout-box" style="max-width: 480px;">
+        <span class="close-modal" id="close-auth-modal">&times;</span>
+
+        <!-- Guest View: Login & Register Tabs -->
+        <div id="auth-guest-view">
+            <div style="display:flex; gap:10px; justify-content:center; margin-bottom:16px;">
+                <button type="button" class="btn" id="show-login-tab" style="padding:8px 18px;">Login</button>
+                <button type="button" class="btn btn-outline" id="show-register-tab" style="padding:8px 18px; color:#2d3436; border-color:#ccc;">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form">
+                <h2>Welcome <span>Back</span></h2>
+                <input type="email" id="login-email" placeholder="Email Address" required class="box">
+                <input type="password" id="login-password" placeholder="Password" required class="box">
+                <button type="submit" class="btn" style="width:100%;">Login</button>
+            </form>
+
+            <!-- Register Form (Autofill Disabled & Cleared on Open/Submit) -->
+            <form id="register-form" style="display:none;" autocomplete="off">
+                <h2>Create <span>Account</span></h2>
+                <input type="text" id="reg-name" placeholder="Full Name" required class="box" autocomplete="off">
+                <input type="email" id="reg-email" placeholder="Email Address" required class="box" autocomplete="off">
+                <input type="tel" id="reg-phone" placeholder="Phone Number (10 digits)" required class="box" autocomplete="off">
+                <input type="text" id="reg-address" placeholder="Default Mumbai Delivery Address" class="box" autocomplete="off">
+                <input type="password" id="reg-password" placeholder="Create Password" required class="box" autocomplete="new-password">
+                <button type="submit" class="btn" style="width:100%;">Create Account</button>
+            </form>
+        </div>
+
+        <!-- Logged-In View: Profile + Order History -->
+        <div id="auth-profile-view" style="display:none; text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 style="margin:0;">My <span>Profile</span></h2>
+                <button type="button" id="logout-btn" style="background:#ffebee; color:#c62828; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:600;">Logout</button>
+            </div>
+            <p id="profile-email-display" style="color:#666; font-size:13px; margin-bottom:10px;"></p>
+
+            <form id="profile-update-form">
+                <input type="text" id="prof-name" placeholder="Full Name" required class="box">
+                <input type="tel" id="prof-phone" placeholder="Phone Number" required class="box">
+                <input type="text" id="prof-address" placeholder="Default Delivery Address" class="box">
+                <button type="submit" class="btn" style="padding:8px 16px; font-size:14px;">Save Profile</button>
+            </form>
+
+            <hr style="margin:16px 0; border:0; border-top:1px solid #eee;">
+            <h4 style="margin-bottom:8px; font-size:15px;">My Past Orders</h4>
+            <div id="profile-orders-list" style="max-height:180px; overflow-y:auto;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Confirmation Receipt Modal -->
+<div class="modal" id="receipt-modal">
+    <div class="modal-content checkout-box" style="max-width: 460px; text-align: left;">
+        <span class="close-modal" id="close-receipt-modal">&times;</span>
+        <div id="receipt-printable" style="padding: 8px;">
+            <div style="text-align:center; border-bottom:2px dashed #eee; padding-bottom:12px; margin-bottom:14px;">
+                <h2 style="margin:0;">Bliss<span style="color:#e84393;">.</span></h2>
+                <p style="font-size:12px; color:#636e72;">Official Order & Payment Receipt</p>
+                <span style="display:inline-block; background:#e8f5e9; color:#2e7d32; font-weight:700; font-size:12px; padding:4px 12px; border-radius:20px; margin-top:6px;">
+                    ✅ Order Confirmed
+                </span>
+            </div>
+            <div id="receipt-details" style="font-size:14px; line-height:1.7; color:#2d3436;"></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+            <button type="button" class="btn" id="print-receipt-btn" style="flex:1;">🖨️ Print Receipt</button>
+            <button type="button" class="btn btn-outline" id="done-receipt-btn" style="flex:1; color:#2d3436; border-color:#ccc;">Done</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">Item added to cart!</div>
+
+<!-- Home Section -->
+<section class="home" id="home">
+    <div class="content">
+        <h3>Nature’s Whimsy</h3>
+        <span>Delightful & Unexpected Floral Designs</span>
+        <p>"Thank you for choosing us to brighten your day with our fresh flowers! We take pride in hand-selecting the finest blooms to ensure every bouquet is a beautiful expression of your feelings. Happy shopping!"</p>
+        <div class="home-btns">
+            <a href="#products" class="btn">Shop Now</a>
+            <a href="#builder" class="btn btn-outline">Build Custom Bouquet</a>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about" id="about">
+    <h1 class="heading"><span>About</span> Us</h1>
+    <div class="row">
+        <div class="video-container">
+            <video src="about.us.mp4" loop autoplay muted playsinline></video>
+            <h3>Best Flower Seller</h3>
+        </div>
+
+        <div class="content">
+            <h3>Why Choose Us?</h3>
+            <p>We believe in sustainability and use eco-friendly materials in our packaging. Plus, with our commitment to customer satisfaction and same-day delivery options, you can trust that your flowers will arrive fresh and on time.</p>
+            <p>At our flower shop, we prioritize quality and uniqueness. We source only the freshest blooms from trusted local growers, ensuring that each bouquet is a vibrant masterpiece crafted by our talented florists.</p>
+            <a href="#quiz" class="btn">Find Your Perfect Bloom</a>
+        </div>
+    </div>
+</section>
+
+<!-- Icons Section -->
+<section class="icons-container">
+    <div class="icons">
+        <img src="img/icon1.jpeg" alt="Free Delivery">
+        <div class="info">
+            <h3>Free Delivery</h3>
+            <span>On All Orders</span>
+        </div>
+    </div>
+
+    <div class="icons">
+        <img src="img/icon2.jpeg" alt="Freshness Guarantee">
+        <div class="info">
+            <h3>Freshness Guarantee</h3>
+            <span>7-Day Bloom Life</span>
+        </div>
+    </div>
+
+    <div class="icons">
+        <img src="img/icon3.jpeg" alt="Offers & Gifts">
+        <div class="info">
+            <h3>Offers & Gifts</h3>
+            <span>10% OFF First Order</span>
+        </div>
+    </div>
+
+    <div class="icons">
+        <img src="img/icon4.jpeg" alt="Secure Payment">
+        <div class="info">
+            <h3>Fast Delivery</h3>
+            <span>UPI & Card Accepted</span>
+        </div>
+    </div>
+</section>
+
+<!-- Product Section -->
+<section class="products" id="products">
+    <h1 class="heading">Latest <span>Products</span></h1>
+
+    <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="Search bouquets (e.g., Petal, Rose, Bliss)...">
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="romance">Romance</button>
+            <button class="filter-btn" data-filter="birthday">Birthday</button>
+            <button class="filter-btn" data-filter="luxury">Luxury</button>
+        </div>
+    </div>
+
+    <div class="box-container" id="product-list">
+
+        <div class="box" data-category="romance" data-name="Petal Perfection" data-price="799" data-img="img/28db72a3bb31b33c26781d1c0a70e70b.jpg" data-flowers="Red Roses, Baby's Breath, Eucalyptus" data-size="Medium (18 Stems)" data-care="Trim stems 1 inch diagonally and change water every 2 days.">
+            <span class="discount">-20%</span>
+            <div class="image">
+                <img src="img/28db72a3bb31b33c26781d1c0a70e70b.jpg" alt="Petal Perfection">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Petal Perfection</h3>
+                <div class="price">₹799 <span>₹999</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="birthday" data-name="Bloom Bliss" data-price="749" data-img="img/68cdb0bb0c5fc157d3b25c4a2b475c9d.jpg" data-flowers="Pink Tulips, Carnations, Waxflower" data-size="Medium (15 Stems)" data-care="Keep away from direct sunlight and ripe fruit.">
+            <span class="discount">-15%</span>
+            <div class="image">
+                <img src="img/68cdb0bb0c5fc157d3b25c4a2b475c9d.jpg" alt="Bloom Bliss">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Bloom Bliss</h3>
+                <div class="price">₹749 <span>₹899</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="romance" data-name="Floral Harmony" data-price="849" data-img="img/c50e0d56c2080349dc178597f7ac43a0.jpg" data-flowers="Pastel Peonies, White Lilies, Ruscus" data-size="Medium (16 Stems)" data-care="Use the included flower food packet in lukewarm water.">
+            <span class="discount">-5%</span>
+            <div class="image">
+                <img src="img/c50e0d56c2080349dc178597f7ac43a0.jpg" alt="Floral Harmony">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Floral Harmony</h3>
+                <div class="price">₹849 <span>₹899</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="birthday" data-name="Bouquet Boutique" data-price="649" data-img="img/5688adc05ce02d64738b5ba82a7fc6e3.jpg" data-flowers="Yellow Gerberas, Daisies, Solidago" data-size="Standard (12 Stems)" data-care="Mist petals lightly once a day for extra freshness.">
+            <span class="discount">-7%</span>
+            <div class="image">
+                <img src="img/5688adc05ce02d64738b5ba82a7fc6e3.jpg" alt="Bouquet Boutique">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Bouquet Boutique</h3>
+                <div class="price">₹649 <span>₹699</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="birthday" data-name="Garden Delights" data-price="549" data-img="img/12593cf1ecd842e695a320fe6a849c2a.jpg" data-flowers="Mixed Seasonal Wildflowers, Lavender" data-size="Standard (14 Stems)" data-care="Remove any leaves sitting below the waterline.">
+            <span class="discount">-4%</span>
+            <div class="image">
+                <img src="img/12593cf1ecd842e695a320fe6a849c2a.jpg" alt="Garden Delights">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Garden Delights</h3>
+                <div class="price">₹549 <span>₹599</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="luxury" data-name="Nature’s Palette" data-price="999" data-img="img/84339e3597c7d295f0077c0b80332f6b.jpg" data-flowers="Orchids, Hydrangeas, Peach Roses" data-size="Large (24 Stems)" data-care="Keep in a cool room and refill vase water daily.">
+            <span class="discount">-10%</span>
+            <div class="image">
+                <img src="img/84339e3597c7d295f0077c0b80332f6b.jpg" alt="Nature’s Palette">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Nature’s Palette</h3>
+                <div class="price">₹999 <span>₹1,149</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="romance" data-name="Flower Symphony" data-price="1099" data-img="img/a7a0c4a8fd571b4e5388d4a6f5d5b4ab.jpg" data-flowers="Blush Roses, Lisianthus, Silver Dollar Eucalyptus" data-size="Large (20 Stems)" data-care="Re-cut stems every 48 hours for maximum hydration.">
+            <span class="discount">-17%</span>
+            <div class="image">
+                <img src="img/a7a0c4a8fd571b4e5388d4a6f5d5b4ab.jpg" alt="Flower Symphony">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Flower Symphony</h3>
+                <div class="price">₹1,099 <span>₹1,349</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="birthday" data-name="Botanical Treasure" data-price="899" data-img="img/a50ef696edc111974248f4a9320c786d.jpg" data-flowers="Sunflowers, Chrysanthemums, Ferns" data-size="Medium (16 Stems)" data-care="Place in a clean vase with fresh room-temperature water.">
+            <span class="discount">-18%</span>
+            <div class="image">
+                <img src="img/a50ef696edc111974248f4a9320c786d.jpg" alt="Botanical Treasure">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Botanical Treasure</h3>
+                <div class="price">₹899 <span>₹1,099</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="romance" data-name="Petal Paradise" data-price="899" data-img="img/ad6c5c777d8dfc5ae1605bc30b65b393.jpg" data-flowers="Pink Spray Roses, Alstroemeria, Pittosporum" data-size="Medium (18 Stems)" data-care="Avoid placing near heating vents or drafts.">
+            <span class="discount">-4%</span>
+            <div class="image">
+                <img src="img/ad6c5c777d8dfc5ae1605bc30b65b393.jpg" alt="Petal Paradise">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Petal Paradise</h3>
+                <div class="price">₹899 <span>₹949</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="luxury" data-name="Blossom Haven" data-price="3499" data-img="img/b461b27d299ffd6e75cbec44987e5b28.jpg" data-flowers="36 Long-Stemmed Ecuadorian Roses, Imported Lilies" data-size="Grand Luxury (36 Stems)" data-care="Use a tall, wide vase and refresh water every 2 days.">
+            <span class="discount">-6%</span>
+            <div class="image">
+                <img src="img/b461b27d299ffd6e75cbec44987e5b28.jpg" alt="Blossom Haven">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Blossom Haven</h3>
+                <div class="price">₹3,499 <span>₹3,799</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="luxury" data-name="Floral Fantasy" data-price="1499" data-img="img/caa325c869f084138e5677301e0d83ff.jpg" data-flowers="Stargazer Lilies, Velvet Roses, Orchids" data-size="Large (22 Stems)" data-care="Gently remove lily pollen anthers to keep petals spotless.">
+            <span class="discount">-36%</span>
+            <div class="image">
+                <img src="img/caa325c869f084138e5677301e0d83ff.jpg" alt="Floral Fantasy">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Floral Fantasy</h3>
+                <div class="price">₹1,499 <span>₹2,349</span></div>
+            </div>
+        </div>
+
+        <div class="box" data-category="luxury" data-name="Petal Delight" data-price="2299" data-img="img/d9cc8020e653f8e6c816c4a9f3e19894.jpg" data-flowers="Garden Roses, Ranunculus, Anemones" data-size="Deluxe (28 Stems)" data-care="Keep in a cool spot overnight to extend bloom life.">
+            <span class="discount">-60%</span>
+            <div class="image">
+                <img src="img/d9cc8020e653f8e6c816c4a9f3e19894.jpg" alt="Petal Delight">
+                <div class="icons">
+                    <button class="bx bx-heart wishlist-action" title="Save to Wishlist"></button>
+                    <button class="bx bx-cart add-to-cart"> Add To Cart</button>
+                    <button class="bx bx-show quick-view" title="Bouquet Details"></button>
+                </div>
+            </div>
+            <div class="content">
+                <h3>Petal Delight</h3>
+                <div class="price">₹2,299 <span>₹5,749</span></div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Custom Bouquet Builder + Gift Card Generator Section -->
+<section class="builder" id="builder">
+    <h1 class="heading">Build Your <span>Custom Bouquet</span></h1>
+    <div class="builder-container">
+        <div class="builder-controls">
+            <div class="control-group">
+                <h3>1. Choose Primary Flowers (₹150/stem)</h3>
+                <div class="stem-options">
+                    <label>🌹 Red Roses: <input type="number" id="stem-roses" min="0" max="24" value="6"></label>
+                    <label>🌷 Pink Tulips: <input type="number" id="stem-tulips" min="0" max="24" value="4"></label>
+                    <label>🤍 White Lilies: <input type="number" id="stem-lilies" min="0" max="24" value="2"></label>
+                    <label>🌻 Sunflowers: <input type="number" id="stem-sunflowers" min="0" max="24" value="0"></label>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>2. Select Wrapping & Gift Card Theme</h3>
+                <div class="two-col">
+                    <select id="wrap-style" class="box">
+                        <option value="Eco Kraft Paper" data-price="100">Eco Kraft Paper (+₹100.00)</option>
+                        <option value="Pastel Silk Ribbon" data-price="200">Pastel Silk Ribbon (+₹200.00)</option>
+                        <option value="Luxury Velvet Box" data-price="400">Luxury Velvet Box (+₹400.00)</option>
+                    </select>
+                    <select id="card-theme" class="box">
+                        <option value="theme-minimal">Minimalist White Card</option>
+                        <option value="theme-floral">Blush Floral Border Card</option>
+                        <option value="theme-gold">Royal Gold Foil Card</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>3. Free Gift Note & Smart Message Ideas</h3>
+                <textarea id="gift-note-input" rows="3" placeholder="Write a personal message for the gift card..."></textarea>
+                <div class="preset-notes">
+                    <button type="button" class="note-chip" data-msg="Wishing you a day as bright and beautiful as these blooms! Happy Birthday!">🎂 Birthday</button>
+                    <button type="button" class="note-chip" data-msg="Every day with you feels like spring. Happy Anniversary, my love!">❤️ Anniversary</button>
+                    <button type="button" class="note-chip" data-msg="I'm sorry for the misunderstanding. Hope these flowers bring back your smile.">🕊️ Apology</button>
+                    <button type="button" class="note-chip" data-msg="Thank you for always being there. You mean the world to me!">💐 Thank You</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Preview Card -->
+        <div class="builder-preview">
+            <div class="bouquet-visual" id="bouquet-visual">🌹🌷🤍</div>
+            <h3 id="summary-stems">12 Stems Selected</h3>
+            <p id="summary-wrap">Wrapped in Eco Kraft Paper</p>
+            
+            <div class="gift-card-preview theme-minimal" id="gift-card-box">
+                <small>Gift Card Preview</small>
+                <p id="card-preview-text">"Your personal message will appear here..."</p>
+            </div>
+
+            <div class="builder-price">Total: <span id="builder-total">₹1,900.00</span></div>
+            <button class="btn" id="add-custom-bouquet">Add Custom Bouquet to Cart</button>
+        </div>
+    </div>
+</section>
+
+<!-- Mood & Occasion Flower Recommender Quiz -->
+<section class="quiz-section" id="quiz">
+    <h1 class="heading">Floral <span>Mood Finder</span></h1>
+    <div class="quiz-box">
+        <p class="quiz-subtitle">Not sure which bouquet to pick? Select the vibe and occasion below for an instant florist recommendation.</p>
+        
+        <div class="quiz-grid">
+            <div class="quiz-step">
+                <h4>1. Who is this for?</h4>
+                <select id="quiz-recipient">
+                    <option value="partner">Partner / Crush</option>
+                    <option value="family">Mom / Family Member</option>
+                    <option value="friend">Best Friend / Colleague</option>
+                </select>
+            </div>
+
+            <div class="quiz-step">
+                <h4>2. What is the occasion?</h4>
+                <select id="quiz-occasion">
+                    <option value="romance">Anniversary / Date Night</option>
+                    <option value="birthday">Birthday / Celebration</option>
+                    <option value="luxury">Grand Milestone / Wedding</option>
+                </select>
+            </div>
+
+            <div class="quiz-step">
+                <h4>3. Desired Mood & Symbolism</h4>
+                <select id="quiz-mood">
+                    <option value="passionate">Deep Love & Passion (Red Roses)</option>
+                    <option value="cheerful">Warmth & Joy (Sunflowers & Gerberas)</option>
+                    <option value="elegant">Grace & Serenity (Lilies & Orchids)</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn" id="find-match-btn">Reveal My Bouquet Match</button>
+
+        <div class="quiz-result" id="quiz-result" style="display: none;">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+</section>
+
+<!-- Review Section -->
+<section class="review" id="review">
+    <h1 class="heading">Customer's <span>Reviews</span></h1>
+    <div class="box-container">
+        <div class="box">
+            <div class="stars">
+                <i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i>
+            </div>
+            <p>"The website offers a visually pleasing experience with beautiful imagery of the bouquets. The new category filters and mood finder make it effortless to pick the right arrangement!"</p>
+            <div class="user">
+                <img src="img/img1.jpeg" alt="Pramod Uttekar">
+                <div class="user-info">
+                    <h3>Malhar Waragade</h3>
+                    <span>Verified Buyer • Petal Perfection</span>
+                </div>
+            </div>
+            <span class="bx bxs-quote-right quote-icon"></span>
+        </div>
+
+        <div class="box">
+            <div class="stars">
+                <i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i>
+            </div>
+            <p>"Not only are the bouquet images stunning, the quick-view details list the exact flower types, stem count, and care tips. Customizing my own bouquet was super fun!"</p>
+            <div class="user">
+                <img src="img/img4.jpeg" alt="Preitika Nayak">
+                <div class="user-info">
+                    <h3>Preitika Nayak</h3>
+                    <span>Verified Buyer • Bloom Bliss</span>
+                </div>
+            </div>
+            <span class="bx bxs-quote-right quote-icon"></span>
+        </div>
+
+        <div class="box">
+            <div class="stars">
+                <i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i>
+            </div>
+            <p>"The checkout process is super fast, and having UPI and digital wallet options right at checkout made ordering a same-day birthday surprise effortless."</p>
+            <div class="user">
+                <img src="img/img3.jpeg" alt="Priya Adak">
+                <div class="user-info">
+                    <h3>Priya Adak</h3>
+                    <span>Verified Buyer • Floral Harmony</span>
+                </div>
+            </div>
+            <span class="bx bxs-quote-right quote-icon"></span>
+        </div>
+
+        <div class="box">
+            <div class="stars">
+                <i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i><i class='bx bxs-star'></i>
+            </div>
+            <p>"Ordered Blossom Haven for an anniversary with a custom gold-foil gift card and the blooms arrived right on schedule in eco-friendly wrapping!"</p>
+            <div class="user">
+                <img src="img/img2.jpeg" alt="Harshal Shinde">
+                <div class="user-info">
+                    <h3>Bhavik Gurav</h3>
+                    <span>Verified Buyer • Blossom Haven</span>
+                </div>
+            </div>
+            <span class="bx bxs-quote-right quote-icon"></span>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact" id="contact">
+    <h1 class="heading"><span>Contact</span> Us</h1>
+    <div class="row">
+        <form id="contact-form">
+            <input type="text" placeholder="Your Name" required class="box">
+            <input type="email" placeholder="Your Email" required class="box">
+            <input type="tel" placeholder="Phone Number" required class="box">
+            <textarea class="box" placeholder="Message or Custom Event Request" required cols="30" rows="10"></textarea>
+            <input type="submit" value="Send Message" class="btn">
+        </form>
+
+        <div class="image">
+            <img src="img/contact.jpeg" alt="Contact Bliss Florist">
+        </div>
+    </div>
+</section>
+
+<!-- Footer Section -->
+<section class="footer">
+    <div class="box-container">
+        <div class="box">
+            <h3>Quick Links</h3>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#products">Products</a>
+            <a href="#builder">Custom Bouquet</a>
+            <a href="#quiz">Mood Quiz</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <div class="box">
+            <h3>Extra Links</h3>
+            <a href="#products">My Cart</a>
+            <a href="#products">My Favorites</a>
+            <a href="#builder">Gift Card Designer</a>
+        </div>
+
+        <div class="box">
+            <h3>Locations</h3>
+            <a href="#contact">India (Mumbai)</a>
+            <a href="#contact">China</a>
+            <a href="#contact">Nepal</a>
+            <a href="#contact">Bhutan</a>
+        </div>
+
+        <div class="box">
+            <h3>Contact Info</h3>
+            <a href="tel:+1234567890">+123-456-7890</a>
+            <a href="mailto:example@gmail.com">example@gmail.com</a>
+            <a href="#contact">Mumbai, India - 400098</a>
+            <img src="img/payment.jpeg" alt="Accepted Payment Methods">
+        </div>
+    </div>
+
+    <div class="credit">Created by <span>Rohini Gurav</span> | All Rights Reserved</div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>

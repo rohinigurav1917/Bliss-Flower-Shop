@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bliss. | Admin Orders Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --pink: #e84393;
+            --pink-light: #fdf2f8;
+            --dark: #2d3436;
+            --muted: #636e72;
+            --border: #ececec;
+            --bg: #f8f9fa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg); color: var(--dark); }
+
+        /* Top Bar */
+        header {
+            background: #fff;
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-size: 26px; font-weight: 800; color: var(--dark); text-decoration: none; }
+        .logo span { color: var(--pink); }
+        .badge-admin {
+            background: var(--pink-light);
+            color: var(--pink);
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .nav-actions { display: flex; gap: 12px; }
+        .btn {
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn-primary { background: var(--pink); color: #fff; }
+        .btn-primary:hover { background: #d63082; }
+        .btn-outline { background: #fff; color: var(--dark); border: 1px solid #ddd; }
+        .btn-outline:hover { border-color: var(--pink); color: var(--pink); }
+
+        /* Main Container */
+        .container { max-width: 1250px; margin: 28px auto; padding: 0 20px; }
+
+        /* Summary Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-left: 4px solid var(--pink);
+        }
+        .stat-card h4 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card .value { font-size: 28px; font-weight: 700; margin-top: 6px; color: var(--dark); }
+
+        /* Tabs & Filter Bar */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .tabs { display: flex; gap: 8px; }
+        .tab-btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+        .search-input {
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            width: 260px;
+            font-size: 14px;
+        }
+
+        /* Tables */
+        .table-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 850px; }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+        th { background: #fafafa; font-weight: 700; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+        tr:hover { background: #fcfcfc; }
+
+        .item-pill {
+            display: inline-block;
+            background: var(--pink-light);
+            color: #9b1c5a;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin: 2px 4px 2px 0;
+        }
+        select.status-select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .status-Confirmed { background: #e3f2fd; color: #1565c0; }
+        .status-Preparing { background: #fff8e1; color: #ef6c00; }
+        .status-Out { background: #f3e5f5; color: #7b1fa2; }
+        .status-Delivered { background: #e8f5e9; color: #2e7d32; }
+        .status-Cancelled { background: #ffebee; color: #c62828; }
+
+        .btn-delete {
+            background: #fff0f0;
+            color: #d63031;
+            border: 1px solid #ffcccc;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn-delete:hover { background: #d63031; color: #fff; }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--dark);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+        #toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- Admin Login Gate -->
+<div id="admin-login-overlay" style="position:fixed; inset:0; background:rgba(45,52,54,0.92); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#fff; padding:32px; border-radius:14px; max-width:380px; width:100%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+        <h2 style="font-size:26px; margin-bottom:6px;">Bliss<span style="color:#e84393;">.</span> Admin</h2>
+        <p style="color:#636e72; font-size:14px; margin-bottom:20px;">Enter Admin Passcode to access store orders</p>
+        <form id="admin-login-form">
+            <input type="password" id="admin-pass-input" placeholder="Enter Passcode (bliss2026)" required style="width:100%; padding:11px 14px; border:1px solid #ddd; border-radius:8px; font-size:15px; margin-bottom:12px;">
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">Unlock Dashboard</button>
+        </form>
+        <p id="login-error" style="color:#d63031; font-size:13px; margin-top:10px; display:none;">Incorrect passcode. Try again.</p>
+    </div>
+</div>
+
+<header>
+    <div>
+        <a href="index.html" class="logo">Bliss<span>.</span></a>
+        <span class="badge-admin">Admin Dashboard</span>
+    </div>
+    <div class="nav-actions">
+        <button class="btn btn-outline" onclick="loadAllData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        <a href="index.html" class="btn btn-primary"><i class="fas fa-store"></i> View Storefront</a>
+    </div>
+</header>
+
+<div class="container">
+    <!-- KPI Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h4>Total Orders</h4>
+            <div class="value" id="stat-total-orders">0</div>
+        </div>
+        <div class="stat-card">
+            <h4>Total Revenue</h4>
+            <div class="value" id="stat-revenue">₹0.00</div>
+        </div>
+        <div class="stat-card">
+            <h4>Pending / Active</h4>
+            <div class="value" id="stat-pending">0</div>
+        </div>
+        <div class="stat-card">
+            <h4>Customer Messages</h4>
+            <div class="value" id="stat-messages">0</div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs & Search -->
+    <div class="toolbar">
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-orders" onclick="switchTab('orders')">Orders (<span id="count-orders">0</span>)</button>
+            <button class="tab-btn" id="tab-messages" onclick="switchTab('messages')">Messages (<span id="count-messages">0</span>)</button>
+        </div>
+        <input type="text" id="search-box" class="search-input" placeholder="Search customer, phone, or address..." oninput="renderOrders()">
+    </div>
+
+    <!-- Orders Table -->
+    <div class="table-card" id="orders-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer & Phone</th>
+                    <th>Delivery Address</th>
+                    <th>Ordered Bouquets</th>
+                    <th>Payment</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="orders-tbody">
+                <tr><td colspan="8" style="text-align:center; padding:30px;">Loading orders...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Contact Messages Table -->
+    <div class="table-card" id="messages-section" style="display:none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Message</th>
+                    <th>Received At</th>
+                </tr>
+            </thead>
+            <tbody id="messages-tbody">
+                <tr><td colspan="6" style="text-align:center; padding:30px;">Loading messages...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+    let allOrders = [];
+    let allMessages = [];
+
+    function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function switchTab(tab) {
+        document.getElementById("tab-orders").classList.toggle("active", tab === "orders");
+        document.getElementById("tab-messages").classList.toggle("active", tab === "messages");
+        document.getElementById("orders-section").style.display = tab === "orders" ? "block" : "none";
+        document.getElementById("messages-section").style.display = tab === "messages" ? "block" : "none";
+        document.getElementById("search-box").style.display = tab === "orders" ? "block" : "none";
+    }
+
+    async function loadAllData() {
+        try {
+            const [ordersRes, msgsRes] = await Promise.all([
+                fetch("/api/orders"),
+                fetch("/api/contact")
+            ]);
+            allOrders = await ordersRes.json();
+            allMessages = await msgsRes.json();
+
+            updateStats();
+            renderOrders();
+            renderMessages();
+        } catch (err) {
+            console.error(err);
+            showToast("⚠️ Could not connect to server.");
+        }
+    }
+
+    function updateStats() {
+        document.getElementById("stat-total-orders").textContent = allOrders.length;
+        document.getElementById("count-orders").textContent = allOrders.length;
+
+        const revenue = allOrders
+            .filter(o => o.order_status !== "Cancelled")
+            .reduce((sum, o) => sum + parseFloat(o.total_amount || 0), 0);
+        document.getElementById("stat-revenue").textContent = "₹" + revenue.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        const pending = allOrders.filter(o => !["Delivered", "Cancelled"].includes(o.order_status)).length;
+        document.getElementById("stat-pending").textContent = pending;
+
+        document.getElementById("stat-messages").textContent = allMessages.length;
+        document.getElementById("count-messages").textContent = allMessages.length;
+    }
+
+    function renderOrders() {
+        const query = document.getElementById("search-box").value.toLowerCase();
+        const filtered = allOrders.filter(o =>
+            o.customer_name.toLowerCase().includes(query) ||
+            o.phone.toLowerCase().includes(query) ||
+            o.delivery_address.toLowerCase().includes(query) ||
+            String(o.id).includes(query)
+        );
+
+        const tbody = document.getElementById("orders-tbody");
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:#888;">No orders found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(order => {
+            const items = typeof order.items_json === "string" ? JSON.parse(order.items_json) : order.items_json;
+            const itemsHtml = items.map(item =>
+                `<span class="item-pill">${item.name} × ${item.qty}</span>`
+            ).join("");
+
+            const statusClass = "status-" + order.order_status.split(" ")[0];
+            const dateStr = new Date(order.created_at).toLocaleString();
+
+            return `
+                <tr>
+                    <td><strong>#${order.id}</strong><br><small style="color:#888;">${dateStr}</small></td>
+                    <td><strong>${order.customer_name}</strong><br><small>${order.phone}</small></td>
+                    <td>${order.delivery_address}</td>
+                    <td>${itemsHtml}</td>
+                    <td>${order.payment_method}</td>
+                    <td><strong>₹${parseFloat(order.total_amount).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
+                    <td>
+                        <select class="status-select ${statusClass}" onchange="updateStatus(${order.id}, this.value)">
+                            ${["Confirmed", "Preparing", "Out for Delivery", "Delivered", "Cancelled"]
+                                .map(st => `<option value="${st}" ${order.order_status === st ? "selected" : ""}>${st}</option>`)
+                                .join("")}
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn-delete" title="Delete Order" onclick="deleteOrder(${order.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function renderMessages() {
+        const tbody = document.getElementById("messages-tbody");
+        if (allMessages.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:#888;">No customer messages yet.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = allMessages.map(m => `
+            <tr>
+                <td>#${m.id}</td>
+                <td><strong>${m.name}</strong></td>
+                <td>${m.email}</td>
+                <td>${m.phone || "-"}</td>
+                <td>${m.message}</td>
+                <td><small>${new Date(m.created_at).toLocaleString()}</small></td>
+            </tr>
+        `).join("");
+    }
+
+    async function updateStatus(orderId, newStatus) {
+        try {
+            const res = await fetch(`/api/orders/${orderId}/status`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ order_status: newStatus })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(`✅ ${data.message}`);
+                loadAllData();
+            }
+        } catch (err) {
+            showToast("❌ Failed to update status.");
+        }
+    }
+
+    async function deleteOrder(orderId) {
+        if (!confirm(`Delete Order #${orderId} permanently from MySQL?`)) return;
+        try {
+            const res = await fetch(`/api/orders/${orderId}`, { method: "DELETE" });
+            const data = await res.json();
+            if (data.success) {
+                showToast(`🗑️ ${data.message}`);
+                loadAllData();
+            }
+        } catch (err) {
+            showToast("❌ Failed to delete order.");
+        }
+    }
+
+    const ADMIN_PASSCODE = "bliss2026";
+ const loginOverlay = document.getElementById("admin-login-overlay");
+
+ if (sessionStorage.getItem("bliss_admin_auth") === "true") {
+     loginOverlay.style.display = "none";
+     loadAllData();
+ }
+
+ document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+     e.preventDefault();
+     const entered = document.getElementById("admin-pass-input").value;
+     if (entered === ADMIN_PASSCODE) {
+         sessionStorage.setItem("bliss_admin_auth", "true");
+         loginOverlay.style.display = "none";
+         loadAllData();
+     } else {
+         document.getElementById("login-error").style.display = "block";
+     }
+ });
+</script>
+
+</body>
+</html>
