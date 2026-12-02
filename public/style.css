@@ -22,6 +22,11 @@ html {
     overflow-x: hidden;
 }
 
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 /* Falling Petals Canvas */
 #petals-canvas {
     position: fixed;
@@ -891,7 +896,7 @@ header #toggler {
     font-weight: bold;
 }
 
-/* Cart Drawer & Modals */
+/* Cart & Wishlist Drawers */
 .cart-overlay {
     position: fixed;
     inset: 0;
@@ -907,7 +912,7 @@ header #toggler {
 .cart-drawer {
     position: fixed;
     top: 0;
-    right: -42rem;
+    right: 0;
     width: 38rem;
     max-width: 90vw;
     height: 100vh;
@@ -916,11 +921,14 @@ header #toggler {
     display: flex;
     flex-direction: column;
     box-shadow: -0.5rem 0 1.5rem rgba(0, 0, 0, 0.15);
-    transition: right 0.3s ease;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s ease;
 }
 
 .cart-drawer.active {
-    right: 0;
+    transform: translateX(0);
+    visibility: visible;
 }
 
 .cart-header {
@@ -1178,12 +1186,6 @@ header #toggler {
     transform: translateY(0);
 }
 
-/* Prevent horizontal scroll on all mobile devices */
-html, body {
-    max-width: 100%;
-    overflow-x: hidden;
-}
-
 /* ==========================================
    MOBILE & TABLET RESPONSIVENESS
    ========================================== */
@@ -1220,15 +1222,12 @@ html, body {
         gap: 1rem;
     }
 
-   
     header .bx-menu {
         display: inline-block;
         order: 1;
         padding: .5rem 1rem;
         font-size: 2.2rem;
     }
-    
-
 
     header .logo {
         order: 2;
@@ -1255,11 +1254,13 @@ html, body {
         background: #fff;
         border-top: .1rem solid rgba(0, 0, 0, .1);
         box-shadow: 0 .8rem 1.5rem rgba(0, 0, 0, .1);
+        -webkit-clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
         clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
         transition: clip-path 0.35s ease-in-out;
     }
 
     header #toggler:checked ~ .navbar {
+        -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
         clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
     }
 
