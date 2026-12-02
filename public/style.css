@@ -916,6 +916,7 @@ header #toggler {
     width: 38rem;
     max-width: 90vw;
     height: 100vh;
+    height: 100dvh;
     background: #fff;
     z-index: 1200;
     display: flex;
